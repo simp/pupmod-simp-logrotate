@@ -36,12 +36,6 @@ include /etc/logrotate.simp.d
 include /etc/logrotate.d
 
 
-/var/log/wtmp {
-    monthly
-    minsize 1M
-    create 0664 root utmp
-    rotate 1
-}
 EOM
           is_expected.to create_file('/etc/logrotate.conf').with_content(expected)
         end
@@ -103,10 +97,14 @@ EOM
         it { is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r{maxsize 1G}) }
       end
 
-      context 'manage_wtmp set to false' do
-        let(:params) { { manage_wtmp: false } }
-
+      context 'with default manage_wtmp' do
         it { is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r(/var/log/wtmp {)) }
+      end
+
+      context 'manage_wtmp set to true' do
+        let(:params) { { manage_wtmp: true } }
+
+        it { is_expected.to create_file('/etc/logrotate.conf').with_content(%r(/var/log/wtmp {)) }
       end
     end
   end

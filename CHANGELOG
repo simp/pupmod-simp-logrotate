@@ -1,3 +1,8 @@
+* Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 7.1.1
+- `logrotate::manage_wtmp` now defaults to `false`. The package already ships
+  the same `/var/log/wtmp` rule in `/etc/logrotate.d/wtmp`, so the generated
+  duplicate made logrotate exit with an error on every run
+
 * Thu Oct 08 2026 Steven Pritchard <steve@sicura.us> - 7.1.0
 - Add support for OpenVox 9
 - Update metadata.json dependency ranges from the Forge

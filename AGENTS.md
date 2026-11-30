@@ -33,7 +33,7 @@ Two things live here: one public class and one public defined type.
     `logrotate.conf.erb` (`init.pp`) — the global defaults
     (`$rotate_period`, `$rotate`, `$create`, `$compress`, `dateext`/`nodateext`,
     `$dateformat`, `$minsize`/`$maxsize`, the optional `/var/log/wtmp` stanza
-    gated on `$manage_wtmp`, and the `include` lines).
+    gated on `$manage_wtmp` (default `false`; the package already ships that rule), and the `include` lines).
   - `file { $configdir }` — the purged `/etc/logrotate.simp.d` directory
     (`init.pp`).
   - Notable params (`init.pp`): `$rotate_period` (`Logrotate::Periods`,

@@ -26,8 +26,12 @@
 #     override the default.
 #
 # @param manage_wtmp
-#   Set to ``false`` if you do not want ``/var/log/wtmp`` to be managed by
-#   logrotate
+#   Set to ``true`` to add a ``/var/log/wtmp`` rule to ``logrotate.conf``
+#
+#   * The ``logrotate`` package already ships the same rule in
+#     ``/etc/logrotate.d/wtmp``, so enabling this while ``/etc/logrotate.d`` is
+#     included makes logrotate fail with ``duplicate log entry``. Only enable it
+#     if ``/etc/logrotate.d`` is not in ``include_dirs``.
 #
 # @param dateext
 #   Use ``dateext`` as the suffix for rotated files
@@ -68,7 +72,7 @@ class logrotate (
   Boolean                            $compress       = true,
   Array[Stdlib::Absolutepath]        $include_dirs   = ['/etc/logrotate.d'],
   Stdlib::Absolutepath               $configdir      = '/etc/logrotate.simp.d',
-  Boolean                            $manage_wtmp    = true,
+  Boolean                            $manage_wtmp    = false,
   Boolean                            $dateext        = true,
   String[1]                          $dateformat     = '-%Y%m%d.%s',
   Optional[Boolean]                  $dateyesterday  = undef,
