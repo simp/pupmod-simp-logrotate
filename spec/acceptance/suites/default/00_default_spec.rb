@@ -59,6 +59,25 @@ describe 'logrotate class' do
         apply_manifest_on(host, manifest, catch_changes: true)
       end
 
+      # Flat examples (not a nested context) so they run here, before the rule
+      # tests below: RSpec runs a group's own examples before its nested contexts.
+      # `logrotate -d` changes no state; its exit code is not asserted because any
+      # other package's rule can make it non-zero.
+      it 'rotates wtmp with the package rule only, by default' do
+        result = on(host, 'logrotate -d /etc/logrotate.conf', accept_all_exit_codes: true)
+
+        expect(result.stderr).to include('rotating pattern: /var/log/wtmp')
+        expect(result.stderr).not_to include('duplicate log entry for /var/log/wtmp')
+      end
+
+      it 'rotates wtmp from logrotate.conf without /etc/logrotate.d' do
+        apply_manifest_on(host, "class { 'logrotate': include_dirs => [] }", catch_failures: true)
+        result = on(host, 'logrotate -d /etc/logrotate.conf', accept_all_exit_codes: true)
+
+        expect(result.stderr).to include('rotating pattern: /var/log/wtmp')
+        expect(result.stderr).not_to include('duplicate log entry for /var/log/wtmp')
+      end
+
       it 'creates SIMP-specific logrotate rule' do
         apply_manifest_on(host, manifest_with_rule, catch_failures: true)
       end

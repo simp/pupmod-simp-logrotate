@@ -101,14 +101,20 @@ Default value: `['/etc/logrotate.d']`
 
 Data type: `Boolean`
 
-Set to ``true`` to add a ``/var/log/wtmp`` rule to ``logrotate.conf``
+Make sure ``/var/log/wtmp`` is rotated
 
-* The ``logrotate`` package already ships the same rule in
-  ``/etc/logrotate.d/wtmp``, so enabling this while ``/etc/logrotate.d`` is
-  included makes logrotate fail with ``duplicate log entry``. Only enable it
-  if ``/etc/logrotate.d`` is not in ``include_dirs``.
+* The ``logrotate`` package ships a ``/var/log/wtmp`` rule in
+  ``/etc/logrotate.d/wtmp``. When ``/etc/logrotate.d`` is in
+  ``include_dirs`` (matched by its literal path), that rule is used and
+  no ``/var/log/wtmp`` rule is added to ``logrotate.conf``, since a second
+  rule makes logrotate fail with ``duplicate log entry``.
+* Otherwise a ``/var/log/wtmp`` rule with the package's settings is added
+  to ``logrotate.conf``.
+* If ``/etc/logrotate.d`` is included but its ``wtmp`` file was removed,
+  use ``logrotate::rule`` to rotate ``/var/log/wtmp``.
+* Set to ``false`` to never add the rule.
 
-Default value: `false`
+Default value: `true`
 
 ##### <a name="-logrotate--dateext"></a>`dateext`
 
