@@ -30,8 +30,9 @@ minsize <%= @minsize %>
 maxsize <%= @maxsize %>
 <% end -%>
 
-<% if @manage_wtmp -%>
+<% if @_wtmp_stanza -%>
 /var/log/wtmp {
+    missingok
     monthly
     minsize 1M
     create 0664 root utmp

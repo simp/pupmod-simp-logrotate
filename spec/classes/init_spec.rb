@@ -36,12 +36,6 @@ include /etc/logrotate.simp.d
 include /etc/logrotate.d
 
 
-/var/log/wtmp {
-    monthly
-    minsize 1M
-    create 0664 root utmp
-    rotate 1
-}
 EOM
           is_expected.to create_file('/etc/logrotate.conf').with_content(expected)
         end
@@ -103,10 +97,54 @@ EOM
         it { is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r{maxsize 1G}) }
       end
 
-      context 'manage_wtmp set to false' do
-        let(:params) { { manage_wtmp: false } }
+      context 'with /var/log/wtmp' do
+        let(:wtmp_stanza) do
+          <<~EOM
+            /var/log/wtmp {
+                missingok
+                monthly
+                minsize 1M
+                create 0664 root utmp
+                rotate 1
+            }
+          EOM
+        end
 
-        it { is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r(/var/log/wtmp {)) }
+        context 'with default parameters' do
+          it 'leaves wtmp to the package rule in /etc/logrotate.d' do
+            is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r{/var/log/wtmp})
+          end
+        end
+
+        context 'with manage_wtmp explicitly true and /etc/logrotate.d included' do
+          let(:params) { { manage_wtmp: true } }
+
+          it { is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r{/var/log/wtmp}) }
+        end
+
+        context 'with /etc/logrotate.d/ (trailing slash) included' do
+          let(:params) { { include_dirs: ['/etc/logrotate.d/'] } }
+
+          it { is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r{/var/log/wtmp}) }
+        end
+
+        context 'with a differently cased path included' do
+          let(:params) { { include_dirs: ['/ETC/logrotate.d'] } }
+
+          it { is_expected.to create_file('/etc/logrotate.conf').with_content(%r{^#{Regexp.escape(wtmp_stanza)}}) }
+        end
+
+        context 'without /etc/logrotate.d included' do
+          let(:params) { { include_dirs: [] } }
+
+          it { is_expected.to create_file('/etc/logrotate.conf').with_content(%r{^#{Regexp.escape(wtmp_stanza)}}) }
+        end
+
+        context 'with manage_wtmp false and /etc/logrotate.d not included' do
+          let(:params) { { manage_wtmp: false, include_dirs: [] } }
+
+          it { is_expected.not_to create_file('/etc/logrotate.conf').with_content(%r{/var/log/wtmp}) }
+        end
       end
     end
   end

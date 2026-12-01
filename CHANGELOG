@@ -1,3 +1,11 @@
+* Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 7.2.0
+- With `/etc/logrotate.d` in `logrotate::include_dirs`, `logrotate.conf` no
+  longer adds a `/var/log/wtmp` rule, which duplicated the package's
+  `/etc/logrotate.d/wtmp` rule and made logrotate report
+  `duplicate log entry for /var/log/wtmp`
+- The `/var/log/wtmp` rule added when `/etc/logrotate.d` is not included now
+  sets `missingok`, matching the package's rule
+
 * Thu Oct 08 2026 Steven Pritchard <steve@sicura.us> - 7.1.0
 - Add support for OpenVox 9
 - Update metadata.json dependency ranges from the Forge
